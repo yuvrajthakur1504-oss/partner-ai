@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content"
+  />
+  <meta name="theme-color" content="#030812" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>PARTNER // Personal AI Assistant</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Orbitron:wght@500;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="hud-bg" aria-hidden="true">
+    <div class="hud-grid"></div>
+    <div class="hud-vignette"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top HUD Header -->
+    <header class="hud-header">
+      <div class="header-left">
+        <button id="historyBtn" class="icon-btn" aria-label="Chat History" title="Chat History">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M12 7v5l3 2" />
+          </svg>
+        </button>
+        <div class="brand-block">
+          <div class="brand-title-row">
+            <span id="headerName" class="brand-name">PARTNER</span>
+            <span id="connectionBadge" class="status-pill status-checking">
+              <span class="status-dot"></span>
+              <span id="connectionText">INIT</span>
+            </span>
+          </div>
+          <span class="brand-sub">PERSONAL AI SYSTEM</span>
+        </div>
+      </div>
+
+      <div class="header-right">
+        <button id="memoryBtn" class="icon-btn badge-btn" aria-label="Memory Vault" title="Memory Vault">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2a7 7 0 0 0-7 7c0 2.7 1.5 5 3.8 6.2V18a2 2 0 0 0 2 2h2.4a2 2 0 0 0 2-2v-2.8C17.5 14 19 11.7 19 9a7 7 0 0 0-7-7Z" />
+            <path d="M9 22h6" />
+          </svg>
+          <span id="memoryCount" class="mini-badge">0</span>
+        </button>
+
+        <button id="newChatBtn" class="icon-btn" aria-label="New Chat" title="New Chat">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
+
+        <button id="settingsBtn" class="icon-btn" aria-label="Settings" title="Settings">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Diagnostic / Offline / API Key Alert Banner -->
+    <div id="alertBanner" class="alert-banner hidden" role="alert">
+      <span id="alertBannerText"></span>
+      <button id="retryHealthBtn" class="alert-action-btn" type="button">Retry</button>
+    </div>
+
+    <!-- Animated JARVIS AI Orb Stage -->
+    <section id="orbStage" class="orb-stage" aria-label="AI Core Visualizer">
+      <button id="orbButton" class="ai-orb state-idle" type="button" aria-label="Activate Voice or Stop Speech">
+        <span class="orb-pulse-wave"></span>
+        <span class="orb-ring orb-ring-outer"></span>
+        <span class="orb-ring orb-ring-mid"></span>
+        <span class="orb-ring orb-ring-inner"></span>
+        <span class="orb-core"></span>
+      </button>
+      <div class="orb-telemetry">
+        <span id="orbStateLabel" class="orb-state-label">STANDBY // TAP ORB TO SPEAK</span>
+        <button id="stopSpeechBtn" class="stop-speech-btn hidden" type="button">Stop Voice</button>
+      </div>
+    </section>
+
+    <!-- Chat Conversation Stream -->
+    <main id="chatStream" class="chat-stream" aria-live="polite"></main>
+
+    <!-- Live Voice Transcript Preview -->
+    <div id="voicePreview" class="voice-preview hidden">
+      <span class="voice-eq"><i></i><i></i><i></i></span>
+      <span id="voicePreviewText">Listening...</span>
+    </div>
+
+    <!-- Quick Suggestion Chips -->
+    <div id="quickChips" class="quick-chips" aria-label="Quick prompts">
+      <button class="chip-btn" type="button" data-prompt="Aaj ka din productive kaise banayein?">Aaj ka plan</button>
+      <button class="chip-btn" type="button" data-prompt="Give me a quick smart tip in Hinglish">Smart Tip</button>
+      <button class="chip-btn" type="button" data-prompt="What do you remember about me?">My Memory</button>
+      <button class="chip-btn" type="button" data-prompt="Explain quantum computing simply">Explain Topic</button>
+    </div>
+
+    <!-- Bottom Input & Mic Dock -->
+    <footer class="input-dock">
+      <div class="input-frame">
+        <textarea
+          id="messageInput"
+          rows="1"
+          placeholder="Bol kar ya likh kar poochho..."
+          aria-label="Message input"
+          enterkeyhint="send"
+        ></textarea>
+
+        <button
+          id="micBtn"
+          class="dock-btn mic-btn"
+          type="button"
+          aria-label="Voice Input"
+          title="Speak using microphone"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="9" y="2" width="6" height="12" rx="3" />
+            <path d="M5 10a7 7 0 0 0 14 0" />
+            <path d="M12 17v5M8 22h8" />
+          </svg>
+        </button>
+
+        <button
+          id="sendBtn"
+          class="dock-btn send-btn"
+          type="button"
+          aria-label="Send Message"
+          title="Send Message"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 2 11 13" />
+            <path d="M22 2 15 22l-4-9-9-4Z" />
+          </svg>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Left Drawer: Chat History -->
+  <div id="historyOverlay" class="overlay hidden"></div>
+  <aside id="historyDrawer" class="drawer hidden" aria-label="Chat History">
+    <div class="modal-header">
+      <h2>CHAT LOGS</h2>
+      <button id="closeHistoryBtn" class="icon-btn" type="button" aria-label="Close History">✕</button>
+    </div>
+    <div class="drawer-actions">
+      <button id="drawerNewChatBtn" class="primary-btn full-width" type="button">+ New Conversation</button>
+    </div>
+    <div id="historyList" class="history-list"></div>
+    <div class="drawer-footer">
+      <button id="clearAllHistoryBtn" class="danger-outline-btn full-width" type="button">
+        Clear All Conversations
+      </button>
+    </div>
+  </aside>
+
+  <!-- Modal: Memory Vault -->
+  <div id="memoryModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="memoryTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="memoryTitle">MEMORY CORE</h2>
+        <button id="closeMemoryBtn" class="icon-btn" type="button" aria-label="Close Memory">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="toggle-row">
+          <div>
+            <strong>Ask Permission Before Saving</strong>
+            <small>PARTNER will ask before remembering new preferences</small>
+          </div>
+          <input id="askMemoryToggle" type="checkbox" checked />
+        </label>
+
+        <form id="addMemoryForm" class="inline-memory-form">
+          <input id="memKeyInput" type="text" placeholder="Preference (e.g. Name)" maxlength="60" required />
+          <input id="memValInput" type="text" placeholder="Value (e.g. Rahul)" maxlength="200" required />
+          <button class="primary-btn" type="submit">Save</button>
+        </form>
+
+        <div id="memoryList" class="memory-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="clearMemoryBtn" class="danger-outline-btn" type="button">Wipe All Memory</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Settings -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="settingsTitle">SYSTEM SETTINGS</h2>
+        <button id="closeSettingsBtn" class="icon-btn" type="button" aria-label="Close Settings">✕</button>
+      </div>
+      <div class="modal-body settings-form">
+        <div class="field-group">
+          <label for="assistantNameInput">Assistant Name</label>
+          <input id="assistantNameInput" type="text" maxlength="25" placeholder="PARTNER" />
+        </div>
+
+        <div class="field-group">
+          <label for="languageSelect">Response Language</label>
+          <select id="languageSelect">
+            <option value="auto">Auto (Hindi + English / Hinglish)</option>
+            <option value="hi">Hindi / Hinglish Priority</option>
+            <option value="en">English Only</option>
+          </select>
+        </div>
+
+        <div class="field-group">
+          <label for="speechLangSelect">Microphone Voice Recognition</label>
+          <select id="speechLangSelect">
+            <option value="hi-IN">Hindi / Hinglish (hi-IN)</option>
+            <option value="en-IN">Indian English (en-IN)</option>
+            <option value="en-US">US English (en-US)</option>
+          </select>
+        </div>
+
+        <label class="toggle-row">
+          <div>
+            <strong>Auto-Speak Answers</strong>
+            <small>Read AI responses aloud automatically</small>
+          </div>
+          <input id="autoSpeakToggle" type="checkbox" checked />
+        </label>
+
+        <div class="field-group">
+          <label for="voiceSelect">Assistant Voice (Text-to-Speech)</label>
+          <select id="voiceSelect"></select>
+        </div>
+
+        <div class="field-group">
+          <label for="voiceRateRange">Voice Speed: <span id="voiceRateVal">1.0x</span></label>
+          <input id="voiceRateRange" type="range" min="0.7" max="1.4" step="0.05" value="1" />
+        </div>
+
+        <div class="settings-test-row">
+          <button id="testVoiceBtn" class="secondary-btn" type="button">Test Voice</button>
+          <button id="saveSettingsBtn" class="primary-btn" type="button">Apply Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
